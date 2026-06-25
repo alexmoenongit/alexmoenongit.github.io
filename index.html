@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BG8 Chat - Premium Luxury Interface v0.7</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --aurora-gradient: linear-gradient(135deg, #00C2E0 0%, #4ADE5C 100%);
+            --bg-primary: #0f0f0f;
+            --bg-secondary: #1a1a1a;
+            --text-primary: #ffffff;
+            --text-secondary: #b0b0b0;
+            --border-color: #333333;
+            --shadow-md: 0 4px 16px rgba(0, 0, 0, 0.25);
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            overflow: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background: radial-gradient(circle at bottom left, rgba(74, 222, 92, 0.15) 0%, transparent 50%),
+                        radial-gradient(circle at top right, rgba(0, 194, 224, 0.15) 0%, transparent 50%);
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+
+        .header {
+            background: transparent;
+            border-bottom: 1px solid var(--border-color);
+            padding: 0 24px;
+            height: 70px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .header-logo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header-logo {
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            background: var(--aurora-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .header-tagline {
+            font-size: 11px;
+            color: var(--text-secondary);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+        }
+
+        .header-buttons {
+            display: flex;
+            gap: 12px;
+            align-items: center;
+        }
+
+        .header-btn {
+            padding: 10px 16px;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            background: transparent;
+            color: var(--text-secondary);
+            cursor: pointer;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            font-size: 14px;
+            transition: all 0.3s;
+        }
+
+        .header-btn.primary {
+            background: var(--aurora-gradient);
+            border: none;
+            color: white;
+        }
+
+        .header-btn:hover {
+            background: rgba(0, 194, 224, 0.1);
+            border-color: #00C2E0;
+            color: #00C2E0;
+        }
+
+        .header-info {
+            font-size: 13px;
+            color: var(--text-secondary);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background: var(--aurora-gradient);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: 700;
+            color: white;
+        }
+
+        .chat-container {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            min-height: 0;
+            overflow: hidden;
+        }
+
+        .chat-messages {
+            background: transparent;
+            flex: 1;
+            overflow-y: auto;
+            min-height: 0;
+            max-height: 100%;
+            padding: 32px;
+            display: flex;
+            flex-direction: column;
+            justify-content: flex-end;
+            gap: 16px;
+            position: relative;
+            z-index: 1;
+        }
+
+        /* Wallpaper branding */
+        .chat-wallpaper {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            z-index: 0;
+            opacity: 1.0;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+        }
+
+        .chat-wallpaper.hidden {
+            opacity: 0;
+        }
+
+        .wallpaper-text {
+            font-size: 140px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            background: var(--aurora-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            line-height: 1;
+            margin: 0;
+            filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
+        }
+
+        .wallpaper-tagline {
+            font-size: 18px;
+            color: var(--text-secondary);
+            margin-top: 20px;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.9);
+            filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.7));
+        }
+
+        /* Message container */
+        .message {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-start;
+            gap: 8px;
+            animation: slideIn 0.3s ease-out;
+            width: 100%;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* User messages: align right */
+        .message.user {
+            justify-content: flex-end;
+        }
+
+        .message.user .message-bubble {
+            background: var(--aurora-gradient);
+            color: white;
+        }
+
+        /* Bot messages: align right */
+        .message.bot {
+            justify-content: flex-end;
+        }
+
+        .message.bot .message-bubble {
+            background: rgba(0, 194, 224, 0.1);
+            border: 1px solid rgba(0, 194, 224, 0.25);
+            color: var(--text-primary);
+        }
+
+        /* Ghost prompts: styled differently but still bot position (right) */
+        .message.ghost .message-bubble {
+            opacity: 0.4;
+            color: var(--text-secondary);
+            cursor: pointer;
+        }
+
+        .message.ghost .message-bubble:hover {
+            opacity: 0.6;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .message-bubble {
+            max-width: 60%;
+            padding: 12px 16px;
+            border-radius: 16px;
+            word-wrap: break-word;
+        }
+
+        .chips {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+            flex-wrap: wrap;
+        }
+
+        .chip {
+            background: transparent;
+            border: 2px solid;
+            border-image: none;
+            border-color: transparent;
+            position: relative;
+            color: white;
+            padding: 10px 16px;
+            border-radius: 24px;
+            cursor: pointer;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.3s;
+            background: linear-gradient(rgba(0, 0, 0, 0), rgba(0, 0, 0, 0)) padding-box,
+                        linear-gradient(135deg, #00C2E0, #4ADE5C) border-box;
+            border: 2px solid transparent;
+        }
+        
+        .chip:hover {
+            background: linear-gradient(rgba(0, 194, 224, 0.1), rgba(0, 194, 224, 0.1)) padding-box,
+                        linear-gradient(135deg, #00C2E0, #4ADE5C) border-box;
+            box-shadow: 0 0 12px rgba(0, 194, 224, 0.3);
+        }
+
+        .input-area {
+            background: transparent;
+            padding: 24px;
+            border-top: 1px solid var(--border-color);
+        }
+
+        .input-wrapper {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 8px;
+        }
+
+        .input-field {
+            flex: 1;
+            background: var(--bg-secondary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+            font-size: 15px;
+        }
+
+        .input-field:focus {
+            outline: none;
+            border-color: #00C2E0;
+            background: rgba(0, 194, 224, 0.05);
+        }
+
+        .send-btn {
+            background: var(--aurora-gradient);
+            color: white;
+            border: none;
+            border-radius: 12px;
+            padding: 12px 20px;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .send-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .input-helper {
+            font-size: 11px;
+            color: var(--text-secondary);
+            padding: 0 4px;
+            font-weight: 500;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.6);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-secondary);
+            padding: 32px;
+            border-radius: 20px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid rgba(0, 194, 224, 0.15);
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 24px;
+        }
+
+        .modal-title {
+            font-size: 24px;
+            font-weight: 700;
+        }
+
+        .modal-close {
+            background: none;
+            border: none;
+            color: var(--text-primary);
+            font-size: 24px;
+            cursor: pointer;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-label {
+            display: block;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: var(--text-secondary);
+        }
+
+        .form-input {
+            width: 100%;
+            background: var(--bg-primary);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 12px 16px;
+            color: var(--text-primary);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 12px;
+            font-family: 'Outfit', sans-serif;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 12px;
+        }
+
+        .btn-primary {
+            background: var(--aurora-gradient);
+            color: white;
+        }
+
+        .btn-secondary {
+            background: rgba(0, 194, 224, 0.1);
+            color: #00C2E0;
+            border: 1px solid rgba(0, 194, 224, 0.3);
+        }
+
+        .modal-tabs {
+            display: flex;
+            gap: 12px;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 24px;
+        }
+
+        .tab-btn {
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            padding: 12px 0;
+            cursor: pointer;
+            font-weight: 600;
+            border-bottom: 2px solid transparent;
+        }
+
+        .tab-btn.active {
+            color: var(--text-primary);
+            border-bottom-color: #00C2E0;
+        }
+
+        @media (max-width: 768px) {
+            .wallpaper-text {
+                font-size: 100px;
+            }
+            .wallpaper-tagline {
+                font-size: 14px;
+            }
+            .message-bubble {
+                max-width: 85%;
+            }
+        }
+        .location-pill-wallpaper {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 12px;
+            padding: 6px 10px;
+            border-radius: 14px;
+            background: rgba(0, 194, 224, 0.2);
+            border: 1px solid rgba(0, 194, 224, 0.4);
+            color: white;
+            margin: 0 auto 16px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .location-pill-wallpaper .arrow {
+            font-size: 10px;
+            opacity: 0.7;
+            display: none;
+        }
+
+            .chips-container {
+            width: 100%;
+            margin-top: 12px;
+        }
+        
+        .chips {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+
+        /* Offers Sidebar */
+        /* Offers Floating Overlay */
+        .offers-overlay {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            bottom: 20px;
+            width: 220px;
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            z-index: 20;
+            pointer-events: auto;
+            opacity: 1;
+            transition: opacity 0.3s ease-out;
+        }
+
+        /* Mobile responsive - horizontal layout in top right */
+        @media (max-width: 768px) {
+            .offers-overlay {
+                top: 20px;
+                bottom: auto;
+                right: 20px;
+                width: 70%;
+                height: 18vh;
+                flex-direction: row;
+                overflow-x: auto;
+                overflow-y: hidden;
+                gap: 12px;
+            }
+
+            .offer-card {
+                flex: 0 0 auto;
+                width: 140px;
+                height: 100%;
+                padding: 10px;
+                border-radius: 12px;
+            }
+
+            .offer-image {
+                display: none !important;
+                width: 0 !important;
+                height: 0 !important;
+                margin: 0 !important;
+                padding: 0 !important;
+                overflow: hidden;
+            }
+
+            .offer-content > div:nth-child(1) {
+                font-size: 12px;
+                margin-bottom: 2px;
+                font-weight: 600;
+            }
+
+            .offer-content > div:nth-child(2) {
+                font-size: 12px;
+                margin-bottom: 2px;
+                font-weight: 500;
+                line-height: 1.2;
+            }
+
+            .offer-content > div:nth-child(3) {
+                font-size: 11px;
+                color: #4ade80;
+                font-weight: 600;
+            }
+        }
+
+        /* Desktop styles for offers */
+        .offer-card {
+            background: rgba(0, 0, 0, 0.2);
+            border: 1.5px solid rgba(0, 194, 224, 0.3);
+            border-radius: 16px;
+            padding: 12px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+            flex: 1;
+            height: auto;
+            min-height: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .offer-card:hover {
+            background: rgba(0, 194, 224, 0.15);
+            border-color: rgba(0, 194, 224, 0.5);
+            box-shadow: 0 0 12px rgba(0, 194, 224, 0.2);
+        }
+
+        /* Offer card animations */
+        @keyframes slideInFromRight {
+            from {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+                transform: translateX(0);
+            }
+            to {
+                opacity: 0;
+                transform: translateX(100px);
+            }
+        }
+
+        .offer-card.animate-in {
+            animation: slideInFromRight 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .offer-card.animate-out {
+            animation: fadeOut 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) forwards;
+        }
+
+        .offer-card.no-animation {
+            opacity: 1;
+        }
+
+        .offer-image {
+            width: 48px;
+            height: 48px;
+            font-size: 32px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .offer-content {
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            width: 100%;
+        }
+
+        .offer-card.no-animation {
+            display: none;
+        }
+
+        .offer-cta {
+            margin-top: 4px;
+            padding: 6px 8px;
+            background: linear-gradient(135deg, #00C2E0, #4ADE5C);
+            color: var(--text-primary);
+            border: none;
+            border-radius: 8px;
+            font-size: 11px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .offer-cta:hover {
+            transform: scale(1.05);
+            box-shadow: 0 4px 12px rgba(0, 194, 224, 0.3);
+        }
+
+                </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="header-logo-container">
+                <div class="header-logo">BG8.AI</div>
+                <div class="header-tagline">by VLS Solutions</div>
+            </div>
+            <div class="header-buttons" id="headerButtons"></div>
+        </div>
+
+        <div class="chat-container">
+            <div class="chat-wallpaper" id="chatWallpaper">
+                <div style="width: 100%; display: flex; justify-content: center;">
+                    <div class="location-pill-wallpaper">
+                        <span>📍 Vancouver, BC, Canada</span>
+                        <span class="arrow">▼</span>
+                    </div>
+                </div>
+                <h1 class="wallpaper-text">BG8.AI</h1>
+                <p class="wallpaper-tagline" id="wallpaperTagline">Save time. Just say what you need.</p>
+            </div>
+            <div class="chat-messages" id="messagesContainer"></div>
+            <div class="offers-overlay" id="offersOverlay"></div>
+        </div>
+
+        <div class="input-area">
+            <div class="input-wrapper">
+                <input type="text" id="chatInput" class="input-field" placeholder="Ask BG8 anything..." onkeypress="handleKeyPress(event)">
+                <button class="send-btn" onclick="sendMessage()">Send</button>
+            </div>
+            <div class="input-helper">💡 Ask BG8 anything — your AI-powered service concierge</div>
+        </div>
+    </div>
+
+    <!-- Signup Modal -->
+    <div id="signupModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Sign Up</h2>
+                <button class="modal-close" onclick="closeSignupModal()">×</button>
+            </div>
+            <div class="modal-tabs">
+                <button class="tab-btn active" onclick="switchTab('email', 'signup')">Email</button>
+                <button class="tab-btn" onclick="switchTab('google', 'signup')">Google</button>
+                <button class="tab-btn" onclick="switchTab('apple', 'signup')">Apple</button>
+            </div>
+            <div id="signup-email" class="tab-content">
+                <div class="form-group">
+                    <label class="form-label">Email</label>
+                    <input type="email" class="form-input" id="signupEmail" placeholder="Enter your email">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-input" id="signupName" placeholder="Enter your name">
+                </div>
+                <button class="btn btn-primary" onclick="handleEmailSignup()">Sign Up</button>
+            </div>
+            <div id="signup-google" class="tab-content" style="display:none;">
+                <button class="btn btn-primary" onclick="handleGoogleSignup()"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline; margin-right: 8px; vertical-align: middle;">
+                    <g clip-path="url(#clip0_1_1)">
+                        <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+                        <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.p 23 12 23z" fill="#34A853"/>
+                        <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+                        <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+                    </g>
+                    <defs>
+                        <clipPath id="clip0_1_1">
+                            <rect width="24" height="24" fill="white"/>
+                        </clipPath>
+                    </defs>
+                </svg> Continue with Google</button>
+            </div>
+            <div id="signup-apple" class="tab-content" style="display:none;">
+                <button class="btn btn-primary" onclick="handleAppleSignup()"><svg width="20" height="20" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" style="display: inline; margin-right: 8px; vertical-align: middle;"><path d="M12 2c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm9 7h-6V7c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v2H3c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V11c0-1.1-.9-2-2-2zm-9 11c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg> Continue with Apple</button>
+            </div>
+            <button class="btn btn-secondary" onclick="closeSignupModal()">Cancel</button>
+        </div>
+    </div>
+
+    <!-- Login Modal -->
+    <div id="loginModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title">Log In</h2>
+                <button class="modal-close" onclick="closeLoginModal()">×</button>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Email</label>
+                <input type="email" class="form-input" id="loginEmail" placeholder="Enter your email">
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" class="form-input" id="loginPassword" placeholder="Enter your password">
+            </div>
+            <button class="btn btn-primary" onclick="handleLogin()">Log In</button>
+            <button class="btn btn-secondary" onclick="closeLoginModal()">Cancel</button>
+        </div>
+    </div>
+
+    <script>
+        const STATE = {
+            isLoggedIn: localStorage.getItem('bg8_isLoggedIn') === 'true',
+            userName: localStorage.getItem('bg8_userName') || 'User',
+            lastServiceIntent: localStorage.getItem('bg8_lastServiceIntent') || null,
+            ghostInterval: null
+        };
+
+        const INTRO_PROMPTS = [
+            'BG8: Your AI-powered service concierge.',
+            'Ask for any service anytime.',
+            'We cover 500+ services across Vancouver.'
+        ];
+        
+        const SERVICE_PROMPTS = [
+            'Find a pizza place nearby',
+            'Go ahead, ask for any service.',
+            'Hire a plumber urgently',
+            'Book a massage appointment',
+            'Get an electrician recommendation',
+            'We have thousands of services.',
+            'Reserve a restaurant table',
+            'Find a 24-hour pharmacy',
+            'Just tell us what you need.',
+            'Book a car wash',
+            'Find a trusted contractor',
+            'Find a beauty salon',
+            'Look for a personal trainer',
+            'Ask us anything, we probably have it.',
+            'Find a dog groomer',
+            'Book a haircut appointment',
+            'Get a house cleaning quote',
+            'Find a 24-hour laundry service',
+            'Need something? We got you covered.',
+            'Book a dentist appointment',
+            'Find a gym nearby',
+            'Get a plumbing emergency',
+            'Book a home inspection',
+            'Find a moving company'
+        ];
+        
+        // Track ghost prompt rotation to avoid repeats
+        let usedServicePrompts = [];
+        let availableServicePrompts = [...SERVICE_PROMPTS];
+        let introPromptIndex = 0;
+
+        const SERVICE_KEYWORDS = {
+            'pizza': ['pizza', 'restaurant', 'food', 'delivery', 'order', 'eat'],
+            'plumber': ['plumber', 'pipe', 'leak', 'drain', 'water'],
+            'massage': ['massage', 'spa', 'relax', 'wellness', 'therapy'],
+            'electrician': ['electrician', 'electric', 'wiring', 'power']
+        };
+
+        // Mock Featured Offers - Multiple sets for rotation
+        const FEATURED_OFFERS_SETS = [
+            [
+                {
+                    id: 1,
+                    brand: 'Urban Eats',
+                    title: '20% off your first order',
+                    discount: 'Save $15',
+                    emoji: '🍕',
+                    offerType: 'food_delivery',
+                    description: 'Get 20% off when you order through BG8'
+                },
+                {
+                    id: 2,
+                    brand: 'Wellness Spa',
+                    title: 'Free massage upgrade',
+                    discount: 'Value $50',
+                    emoji: '💆',
+                    offerType: 'spa',
+                    description: 'Complimentary upgrade on any 60-min massage'
+                },
+                {
+                    id: 3,
+                    brand: 'ProTech Services',
+                    title: 'Expert plumbing today',
+                    discount: 'No call fee',
+                    emoji: '🔧',
+                    offerType: 'plumbing',
+                    description: 'Emergency plumbing with 30-min response'
+                }
+            ],
+            [
+                {
+                    id: 4,
+                    brand: 'Fresh Market',
+                    title: 'Free delivery on orders',
+                    discount: 'Over $30',
+                    emoji: '🥗',
+                    offerType: 'groceries',
+                    description: 'Fresh groceries delivered same day'
+                },
+                {
+                    id: 5,
+                    brand: 'Fit Studio',
+                    title: 'Free week trial membership',
+                    discount: 'Value $75',
+                    emoji: '🏋️',
+                    offerType: 'fitness',
+                    description: 'Full access to all classes this week'
+                },
+                {
+                    id: 6,
+                    brand: 'Elite Cleaning',
+                    title: 'First cleaning 30% off',
+                    discount: 'Save $40',
+                    emoji: '🧹',
+                    offerType: 'cleaning',
+                    description: 'Professional home cleaning service'
+                }
+            ],
+            [
+                {
+                    id: 7,
+                    brand: 'Prime Salon',
+                    title: 'Free hair treatment',
+                    discount: 'With any cut',
+                    emoji: '💇',
+                    offerType: 'salon',
+                    description: 'Premium hair care included'
+                },
+                {
+                    id: 8,
+                    brand: 'Quick Mechanics',
+                    title: 'Free diagnostics',
+                    discount: 'Any vehicle',
+                    emoji: '🚗',
+                    offerType: 'auto',
+                    description: 'Expert auto repair & maintenance'
+                },
+                {
+                    id: 9,
+                    brand: 'Pet Paradise',
+                    title: 'Grooming discount',
+                    discount: '15% off first',
+                    emoji: '🐕',
+                    offerType: 'pets',
+                    description: 'Professional pet grooming services'
+                }
+            ],
+            [
+                {
+                    id: 10,
+                    brand: 'Dental Care',
+                    title: 'Free consultation',
+                    discount: 'New patients',
+                    emoji: '😁',
+                    offerType: 'dental',
+                    description: 'Expert dental care for your smile'
+                },
+                {
+                    id: 11,
+                    brand: 'Movers Pro',
+                    title: 'Free quote & survey',
+                    discount: 'Any distance',
+                    emoji: '📦',
+                    offerType: 'moving',
+                    description: 'Professional moving & packing'
+                },
+                {
+                    id: 12,
+                    brand: 'Paint Masters',
+                    title: 'Free color consultation',
+                    discount: 'Interior/Exterior',
+                    emoji: '🎨',
+                    offerType: 'painting',
+                    description: 'Professional painting services'
+                }
+            ]
+        ];
+
+        let currentOfferSetIndex = 0;
+
+
+        const SERVICE_NAMES = {
+            'pizza': 'pizza',
+            'plumber': 'plumbing',
+            'massage': 'massage',
+            'electrician': 'electrical services'
+        };
+
+        const BOT_RESPONSES = {
+            dumb: {
+                'pizza': '🍕 Absolutely! We can help with restaurants. Sign up to complete your booking.',
+                'plumber': '🔧 Absolutely! We can help with contractors. Sign up to book.',
+                'massage': '💆 Absolutely! We can help with wellness services. Sign up to book.',
+                'electrician': '⚡ Absolutely! We can help with contractors. Sign up to book.',
+                'default': '✨ We can help with that! Sign up to get started.'
+            },
+            smart: {
+                'pizza': '🍕 Great! I found several highly-rated pizza places near you. Would you like delivery or dine-in?',
+                'plumber': '🔧 I can connect you with emergency plumbers. Top option available in 15 minutes. Book?',
+                'massage': '💆 Found premium massage spas. Prefer deep tissue or relaxation?',
+                'electrician': '⚡ Licensed electricians available. Describe the issue?',
+                'default': 'Let me search for the best options for you.'
+            }
+        };
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeChat();
+            updateHeaderButtons();
+            startOfferCarousel();
+        });
+
+        function initializeChat() {
+            const container = document.getElementById('messagesContainer');
+            container.innerHTML = '';
+
+            if (STATE.ghostInterval) {
+                clearInterval(STATE.ghostInterval);
+            }
+
+            updateWallpaper();
+
+            if (!STATE.isLoggedIn) {
+                startGhostPrompts();
+            } else {
+                if (STATE.lastServiceIntent) {
+                    addBotMessage(`Welcome back, ${STATE.userName}! 👋`);
+                    setTimeout(() => {
+                        const continueMessage = getThreadContinuation(STATE.lastServiceIntent);
+                        addBotMessage(continueMessage);
+                    }, 800);
+                } else {
+                    addBotMessage(`Welcome back, ${STATE.userName}! 👋`);
+                }
+                hideWallpaper();
+            }
+        }
+
+        function updateWallpaper() {
+            const tagline = document.getElementById('wallpaperTagline');
+            if (STATE.isLoggedIn) {
+                tagline.textContent = `Welcome back, ${STATE.userName}! 👋`;
+            } else {
+                tagline.textContent = 'Save time. Just say what you need.';
+            }
+        }
+
+        function hideWallpaper() {
+            const wallpaper = document.getElementById('chatWallpaper');
+            wallpaper.classList.add('hidden');
+            
+            // Immediately hide offers and stop carousel
+            const offersOverlay = document.getElementById('offersOverlay');
+            if (offersOverlay) {
+                offersOverlay.style.opacity = '0';
+                offersOverlay.style.pointerEvents = 'none';
+                setTimeout(() => {
+                    offersOverlay.style.display = 'none';
+                }, 300);
+            }
+            
+            // Stop carousel completely
+            if (STATE.carouselInterval) {
+                clearInterval(STATE.carouselInterval);
+                STATE.carouselInterval = null;
+            }
+        }
+
+        function showWallpaper() {
+            document.getElementById('chatWallpaper').classList.remove('hidden');
+        }
+
+        function hideOffers() {
+            const offersOverlay = document.getElementById('offersOverlay');
+            if (offersOverlay) {
+                offersOverlay.style.display = 'none';
+            }
+            // Stop the carousel
+            if (STATE.carouselInterval) {
+                clearInterval(STATE.carouselInterval);
+            }
+        }
+
+        function showOffers() {
+            const offersOverlay = document.getElementById('offersOverlay');
+            if (offersOverlay) {
+                offersOverlay.style.display = 'flex';
+            }
+            // Restart the carousel
+            startOfferCarousel();
+        }
+
+        function getThreadContinuation(service) {
+            const serviceName = SERVICE_NAMES[service] || service;
+            const continuations = {
+                'pizza': `Ready to book that ${serviceName}, or would you like to explore something else?`,
+                'plumber': `Should we continue with ${serviceName}, or would you like to try something different?`,
+                'massage': `Want to go ahead with ${serviceName}, or explore other services?`,
+                'electrician': `Shall we continue with ${serviceName}, or look at other options?`
+            };
+            return continuations[service] || `Pick up where we left off with ${serviceName}?`;
+        }
+
+        function startGhostPrompts() {
+            showRandomGhostPrompt();
+            STATE.ghostInterval = setInterval(showRandomGhostPrompt, 3000);
+        }
+
+        function showRandomGhostPrompt() {
+            let prompt;
+            
+            // First, show intro prompts in order
+            if (introPromptIndex < INTRO_PROMPTS.length) {
+                prompt = INTRO_PROMPTS[introPromptIndex];
+                introPromptIndex++;
+            } else {
+                // Then rotate through service prompts without repeats
+                if (availableServicePrompts.length === 0) {
+                    availableServicePrompts = [...SERVICE_PROMPTS];
+                }
+                
+                const randomIndex = Math.floor(Math.random() * availableServicePrompts.length);
+                prompt = availableServicePrompts[randomIndex];
+                availableServicePrompts.splice(randomIndex, 1);
+                usedServicePrompts.push(prompt);
+            }
+            
+            const container = document.getElementById('messagesContainer');
+            
+            const msg = document.createElement('div');
+            msg.className = 'message bot ghost';
+            msg.innerHTML = `<div class="message-bubble" onclick="selectGhost('${prompt.replace(/'/g, "\\'")}')">${prompt}</div>`;
+            
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function cleanupOffscreenGhostPrompts() {
+            const chatMessages = document.querySelector('.chat-messages');
+            if (!chatMessages) return;
+            
+            const messages = chatMessages.querySelectorAll('.message.ghost');
+            messages.forEach(msg => {
+                const rect = msg.getBoundingClientRect();
+                // If message is above the viewport (scrolled off top), remove it
+                if (rect.bottom < 0) {
+                    msg.remove();
+                }
+            });
+        }
+        
+        // Run cleanup every 5 seconds to remove ghost prompts that scrolled off-screen
+        setInterval(cleanupOffscreenGhostPrompts, 5000);
+
+        function selectGhost(text) {
+            if (!STATE.isLoggedIn) {
+                clearInterval(STATE.ghostInterval);
+                hideWallpaper();
+                
+                detectServiceIntent(text);
+                
+                addUserMessage(text);
+                setTimeout(() => {
+                    addBotMessage(getResponse(text), true);
+                }, 400);
+            }
+        }
+
+        function detectServiceIntent(text) {
+            const lower = text.toLowerCase();
+            for (const [service, keywords] of Object.entries(SERVICE_KEYWORDS)) {
+                if (keywords.some(keyword => lower.includes(keyword))) {
+                    STATE.lastServiceIntent = service;
+                    localStorage.setItem('bg8_lastServiceIntent', service);
+                    return;
+                }
+            }
+        }
+
+        function renderFeaturedOffers() {
+            const offersContainer = document.getElementById('offersOverlay');
+            offersContainer.innerHTML = '';
+
+            FEATURED_OFFERS_SETS[currentOfferSetIndex].forEach((offer, index) => {
+                const offerCard = document.createElement('div');
+                offerCard.className = 'offer-card animate-in';
+                offerCard.style.animationDelay = `${index * 0.2}s`;
+                offerCard.onclick = () => handleOfferClick(offer);
+
+                offerCard.innerHTML = `
+                    <div class="offer-image">${offer.emoji}</div>
+                    <div class="offer-content">
+                        <div style="font-size: 12px; color: var(--text-secondary); margin-bottom: 2px;">${offer.brand}</div>
+                        <div style="font-size: 14px; font-weight: 600; color: var(--text-primary); margin-bottom: 4px;">${offer.title}</div>
+                        <div style="font-size: 12px; color: #4ADE5C; font-weight: 600;">${offer.discount}</div>
+                    </div>
+                `;
+
+                offersContainer.appendChild(offerCard);
+            });
+        }
+
+        function startOfferCarousel() {
+            // Initial delay of 2.5 seconds before first offers appear
+            setTimeout(() => {
+                renderFeaturedOffers();
+            }, 2500);
+
+            // After initial delay + first display (20s) + transition (2.5s), start carousel loop
+            setTimeout(() => {
+                STATE.carouselInterval = setInterval(() => {
+                    // Fade out current offers
+                    const offersContainer = document.getElementById('offersOverlay');
+                    const cards = offersContainer.querySelectorAll('.offer-card');
+
+                    cards.forEach((card, index) => {
+                        card.classList.remove('animate-in');
+                        card.classList.add('animate-out');
+                        card.style.animationDelay = `${index * 0.15}s`;
+                    });
+
+                    // After fade out (1.2s), load new set
+                    setTimeout(() => {
+                        currentOfferSetIndex = (currentOfferSetIndex + 1) % FEATURED_OFFERS_SETS.length;
+                        renderFeaturedOffers();
+                    }, 1200);
+                }, 22700); // 20s display + 2.5s breathing room + 200ms buffer
+            }, 2500); // Start carousel after initial delay
+        }
+
+        function handleOfferClick(offer) {
+            if (!STATE.isLoggedIn) {
+                startSignup('email');
+                // Store the offer intent to resume later
+                STATE.lastServiceIntent = offer.offerType;
+                localStorage.setItem('bg8_lastServiceIntent', offer.offerType);
+            } else {
+                // If logged in, start chat about the offer
+                const offerMessage = `I'm interested in ${offer.title} from ${offer.brand}. Can you help me book this?`;
+                addUserMessage(offerMessage);
+                setTimeout(() => {
+                    const response = `Great! I can help you with ${offer.brand}'s ${offer.title}. ${offer.description}. Let me get you connected!`;
+                    addBotMessage(response);
+                }, 300);
+            }
+        }
+
+        function updateHeaderButtons() {
+            const btn = document.getElementById('headerButtons');
+            if (STATE.isLoggedIn) {
+                const initials = STATE.userName.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2);
+                btn.innerHTML = `
+                    <div class="header-info">
+                        <div class="user-avatar">${initials}</div>
+                        <span>${STATE.userName}</span>
+                    </div>
+                    <button class="header-btn" onclick="handleLogout()">Log Out</button>
+                `;
+            } else {
+                btn.innerHTML = `
+                    <button class="header-btn" onclick="openLoginModal()">Log In</button>
+                    <button class="header-btn primary" onclick="startSignup('email')">Sign Up</button>
+                `;
+            }
+        }
+
+        function handleLogout() {
+            STATE.isLoggedIn = false;
+            STATE.lastServiceIntent = null;
+            localStorage.removeItem('bg8_isLoggedIn');
+            localStorage.removeItem('bg8_userName');
+            localStorage.removeItem('bg8_lastServiceIntent');
+            showWallpaper();
+            initializeChat();
+            updateHeaderButtons();
+        }
+
+        function openLoginModal() {
+            document.getElementById('loginModal').classList.add('active');
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').classList.remove('active');
+        }
+
+        function handleLogin() {
+            const email = document.getElementById('loginEmail').value.trim();
+            if (!email) return alert('Enter email');
+            
+            STATE.isLoggedIn = true;
+            STATE.userName = email.split('@')[0];
+            localStorage.setItem('bg8_isLoggedIn', 'true');
+            localStorage.setItem('bg8_userName', STATE.userName);
+            closeLoginModal();
+            initializeChat();
+            updateHeaderButtons();
+        }
+
+        function addUserMessage(text) {
+            const container = document.getElementById('messagesContainer');
+            const msg = document.createElement('div');
+            msg.className = 'message user';
+            msg.innerHTML = `<div class="message-bubble">${text}</div>`;
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function addBotMessage(text, showChips = false) {
+            const container = document.getElementById('messagesContainer');
+            const msg = document.createElement('div');
+            msg.className = 'message bot';
+            msg.innerHTML = `<div class="message-bubble">${text}</div>`;
+            
+            if (showChips) {
+                const chipsContainer = document.createElement('div');
+                chipsContainer.className = 'chips-container';
+                chipsContainer.innerHTML = `
+                    <div class="chips">
+                        <button class="chip" onclick="startSignup('email')">📧 Email</button>
+                        <button class="chip" onclick="startSignup('google')"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline; margin-right: 8px; vertical-align: middle;">
+    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" style="display: inline; margin-right: 8px; vertical-align: middle;">
+        <g clip-path="url(#clip0_1_1)">
+            <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+            <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+            <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+            <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+        </g>
+        <defs>
+            <clipPath id="clip0_1_1">
+                <rect width="24" height="24" fill="white"/>
+            </clipPath>
+        </defs>
+    </svg>
+    <defs>
+        <clipPath id="clip0_1_1">
+            <rect width="24" height="24" fill="white"/>
+        </clipPath>
+    </defs>
+</svg> Google</button>
+                        <button class="chip" onclick="startSignup('apple')"><svg width="20" height="20" viewBox="0 0 24 24" fill="white" xmlns="http://www.w3.org/2000/svg" style="display: inline; margin-right: 8px; vertical-align: middle;"><path d="M12 2c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2zm9 7h-6V7c0-1.1-.9-2-2-2h-2c-1.1 0-2 .9-2 2v2H3c-1.1 0-2 .9-2 2v10c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V11c0-1.1-.9-2-2-2zm-9 11c-2.21 0-4-1.79-4-4s1.79-4 4-4 4 1.79 4 4-1.79 4-4 4z"/></svg> Apple</button>
+                    </div>
+                `;
+                msg.appendChild(chipsContainer);
+            }
+            
+            container.appendChild(msg);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function getResponse(text) {
+            const lower = text.toLowerCase();
+            const responses = STATE.isLoggedIn ? BOT_RESPONSES.smart : BOT_RESPONSES.dumb;
+            
+            for (const [service, keywords] of Object.entries(SERVICE_KEYWORDS)) {
+                if (keywords.some(keyword => lower.includes(keyword))) {
+                    return responses[service] || responses.default;
+                }
+            }
+            
+            return responses.default;
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function sendMessage() {
+            const input = document.getElementById('chatInput');
+            const text = input.value.trim();
+            if (!text) return;
+
+            clearInterval(STATE.ghostInterval);
+            hideWallpaper();
+            
+            detectServiceIntent(text);
+            
+            addUserMessage(text);
+            input.value = '';
+
+            setTimeout(() => {
+                addBotMessage(getResponse(text), !STATE.isLoggedIn);
+            }, 400);
+        }
+
+        function startSignup(tab) {
+            document.getElementById('signupModal').classList.add('active');
+            switchTab(tab, 'signup');
+        }
+
+        function closeSignupModal() {
+            document.getElementById('signupModal').classList.remove('active');
+        }
+
+        function switchTab(tab, modal) {
+            const tabs = document.querySelectorAll(`#${modal}Modal .tab-btn`);
+            const contents = document.querySelectorAll(`#${modal}Modal .tab-content`);
+            
+            tabs.forEach(t => t.classList.remove('active'));
+            contents.forEach(c => c.style.display = 'none');
+            
+            event.target.classList.add('active');
+            document.getElementById(`${modal}-${tab}`).style.display = 'block';
+        }
+
+        function handleEmailSignup() {
+            const email = document.getElementById('signupEmail').value.trim();
+            const name = document.getElementById('signupName').value.trim();
+            if (!email || !name) return alert('Fill all fields');
+
+            STATE.isLoggedIn = true;
+            STATE.userName = name;
+            localStorage.setItem('bg8_isLoggedIn', 'true');
+            localStorage.setItem('bg8_userName', name);
+            closeSignupModal();
+            initializeChat();
+            updateHeaderButtons();
+        }
+
+        function handleGoogleSignup() {
+            STATE.isLoggedIn = true;
+            STATE.userName = 'Google User';
+            localStorage.setItem('bg8_isLoggedIn', 'true');
+            localStorage.setItem('bg8_userName', 'Google User');
+            closeSignupModal();
+            
+            // Ensure proper reinitialization
+            setTimeout(() => {
+                initializeChat();
+                updateHeaderButtons();
+                // Re-render to show logged-in state
+                const container = document.getElementById('messagesContainer');
+                if (container) {
+                    container.style.display = 'flex';
+                }
+            }, 100);
+        }
+
+        function handleAppleSignup() {
+            STATE.isLoggedIn = true;
+            STATE.userName = 'Apple User';
+            localStorage.setItem('bg8_isLoggedIn', 'true');
+            localStorage.setItem('bg8_userName', 'Apple User');
+            closeSignupModal();
+            
+            // Ensure proper reinitialization
+            setTimeout(() => {
+                initializeChat();
+                updateHeaderButtons();
+                // Re-render to show logged-in state
+                const container = document.getElementById('messagesContainer');
+                if (container) {
+                    container.style.display = 'flex';
+                }
+            }, 100);
+        }
+    </script>
+</body>
+</html>
